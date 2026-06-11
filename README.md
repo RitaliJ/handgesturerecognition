@@ -29,12 +29,9 @@ multiplexing, so no sneak paths.
 ### Before flashing — wiring you must match
 
 - **`pixel_pins[42]`** — the Mega digital pin driving each pixel's NMOS gate,
-  ordered `idx = row*COLS + col`. The default list is valid (42 unique pins,
-  avoids 0/1 and A0) but is almost certainly not your physical order. **Reorder
-  it so `idx 0` is row 0 / column 0 of your array.**
+  ordered `idx = row*COLS + col`.
 - **`TIA_PIN`** — analog input from the transimpedance amplifier (default `A0`).
-- NMOS conducts on a HIGH gate (`GATE_ON = HIGH`). Flip if your switch is
-  inverted.
+- NMOS conducts on a HIGH gate (`GATE_ON = HIGH`).
 
 ### Tunable constants
 
@@ -57,16 +54,7 @@ multiplexing, so no sneak paths.
 ### Frame rate
 
 Roughly `42 × SETTLE_MS` ms per frame before serial overhead (~210 ms ≈ 4–5 FPS
-at the default 5 ms settle). That's fine for gestures. The single biggest
-performance knob is `SETTLE_MS`: if the TIA actually settles in 0.5–1 ms, lower
-it and frame rate climbs nearly an order of magnitude. Verify on a scope before
-trusting a smaller value.
-
-> **Grounding:** one transistor per pixel removes sneak paths but does nothing
-> for a TIA-to-Arduino ground offset. Bond the TIA ground to a Mega GND pin with
-> a single short lead, or you'll see ADC values bounce between 0 and high
-> regardless of topology.
-
+at the default 5 ms settle).
 ---
 
 ## 2. `heatmap_host.py`
@@ -142,11 +130,7 @@ own.
 ```python
 CLASS_NAMES = ["none", "peace", "C", "T"]   # index 0..3
 ```
-The network's final layer must output **4** logits, and your training script
-must use this exact index mapping (e.g. `{"none":0, "peace":1, "C":2, "T":3}`).
-The host probes the model at load time with a dummy `(1,1,6,7)` input and raises
-a clear error if the output width doesn't match `CLASS_NAMES`, so a mismatch
-fails loudly instead of producing silently wrong labels.
+The network's final layer must output **4** logits.
 
 ### Saving a compatible model
 
@@ -199,5 +183,4 @@ optional soft guard, off by default. Raise it only if idle frames misfire.
    `gesture_net.pt`.
 4. `inference_host.py --model gesture_net.pt --show` → live recognition.
 
-> Datasets and models are dimension-locked to 6×7. Anything captured or trained
-> at a different array size is not reusable here.
+> Datasets and models are dimension-locked to 6×7.
